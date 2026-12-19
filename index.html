@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lab">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mltype</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand" id="brand" title="new random snippet">mltype<span class="brand-caret"></span></div>
+    <nav class="chips" id="categoryChips" aria-label="category filter"></nav>
+    <div class="topbar-actions">
+      <a class="tbtn" href="guide.html">guide</a>
+      <button class="tbtn" id="btnPicker">snippets</button>
+      <button class="tbtn" id="btnStats">stats</button>
+      <button class="tbtn" id="btnSettings">settings</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="practice" id="practice">
+
+      <div class="snippet-meta">
+        <span class="meta-title" id="snippetTitle"></span>
+        <span class="meta-dot">&middot;</span>
+        <span class="meta-cat" id="snippetCat"></span>
+        <span class="meta-pb" id="snippetPB"></span>
+        <span class="meta-size" id="snippetSize"></span>
+      </div>
+
+      <div class="cell" id="cell">
+        <div class="cell-prompt">In&nbsp;[&nbsp;]:</div>
+        <div class="codebox" id="codebox">
+          <pre class="code" id="code"></pre>
+          <div class="caret" id="caret" hidden></div>
+          <div class="keyhint" id="keyhint" hidden></div>
+        </div>
+        <textarea id="mobileInput" class="mobile-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter" aria-label="code typing input"></textarea>
+      </div>
+
+      <div class="statsbar" id="statsbar">
+        <span class="live-wpm"><span id="liveWpm">0</span><span class="unit">wpm</span></span>
+        <span class="live-item" id="liveAcc">100%</span>
+        <span class="live-item" id="liveTime">0:00</span>
+        <span class="live-item err" id="liveErr" hidden></span>
+        <span class="bar-hints">esc restart &middot; ctrl+enter next</span>
+      </div>
+
+      <div class="mobile-bar" id="mobileBar">
+        <button type="button" class="mbtn" id="mBtnTab">tab</button>
+        <button type="button" class="mbtn" id="mBtnRun">run ⇧⏎</button>
+        <button type="button" class="mbtn" id="mBtnRestart">restart</button>
+        <button type="button" class="mbtn mbtn-primary" id="mBtnNext">next</button>
+      </div>
+
+      <section class="results hidden" id="results">
+        <div class="res-main">
+          <div class="res-wpm">
+            <span class="res-wpm-num" id="resWpm">0</span>
+            <span class="res-wpm-label">wpm</span>
+            <span class="res-pb hidden" id="resPB">new pb</span>
+          </div>
+          <div class="res-grid">
+            <div class="res-stat"><span class="res-label">acc</span><span id="resAcc">-</span></div>
+            <div class="res-stat"><span class="res-label">raw</span><span id="resRaw">-</span></div>
+            <div class="res-stat"><span class="res-label">time</span><span id="resTime">-</span></div>
+            <div class="res-stat"><span class="res-label">consistency</span><span id="resCons">-</span></div>
+          </div>
+        </div>
+        <div class="res-chartwrap">
+          <div class="res-legend">
+            <span class="lg"><i class="sw sw-wpm"></i>wpm</span>
+            <span class="lg"><i class="sw sw-raw"></i>raw</span>
+            <span class="lg"><i class="sw sw-err"></i>errors</span>
+          </div>
+          <canvas class="res-chart" id="resChart" height="120"></canvas>
+          <div class="chart-tip" id="chartTip" hidden></div>
+        </div>
+        <div class="res-keys">
+          <div class="res-keyrow" id="resMissed"></div>
+          <div class="res-keyrow" id="resSlowest"></div>
+        </div>
+        <div class="res-hints">
+          <button type="button" class="tbtn" id="resBtnNext">next (enter)</button>
+          <button type="button" class="tbtn" id="resBtnRetry">retry (esc)</button>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <!-- snippet picker -->
+  <div class="modal hidden" id="pickerModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title">snippets</span>
+        <input class="picker-search" id="pickerSearch" type="text" placeholder="filter..." spellcheck="false">
+        <button class="tbtn" id="btnAddCustom">+ custom</button>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="picker-list" id="pickerList"></div>
+    </div>
+  </div>
+
+  <!-- custom snippet editor -->
+  <div class="modal hidden" id="customModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title">custom snippet</span>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="custom-form">
+        <input class="custom-title" id="customTitle" type="text" placeholder="title" spellcheck="false">
+        <textarea class="custom-code" id="customCode" placeholder="paste python code here..." spellcheck="false"></textarea>
+        <div class="custom-actions">
+          <span class="custom-note">tabs become 4 spaces &middot; stored in this browser</span>
+          <button class="tbtn primary" id="btnSaveCustom">save snippet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- stats -->
+  <div class="modal hidden" id="statsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title">stats</span>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="stats-body" id="statsBody"></div>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="modal hidden" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title">settings</span>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="settings-body" id="settingsBody"></div>
+    </div>
+  </div>
+
+  <script src="js/snippets.js"></script>
+  <script src="js/highlight.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/metrics.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
